@@ -16,7 +16,7 @@ export const DIFFERENCE_KINDS_8 = [
 
 export const MODES_4 = [
   { id: 'atlas',  name: 'Atlas',  blurb: '48 cases in order. Finish a district to unlock the next.', ink: 100, hints: true,  timed: 0 },
-  { id: 'timed',  name: 'Timed',  blurb: 'One case against a 4-minute harbour bell.',               ink: 100, hints: true,  timed: 240 },
+  { id: 'timed',  name: 'Timed',  blurb: 'Evening bell race: golden hour to dark in 4 minutes.',    ink: 100, hints: true,  timed: 240 },
   { id: 'expert', name: 'Expert', blurb: 'No hints, a thimble of blink ink, harsher penalties.',    ink: 35,  hints: false, timed: 0 },
   { id: 'daily',  name: 'Daily',  blurb: 'One seeded case a day, same for every harbour keeper.',   ink: 80,  hints: true,  timed: 0 },
 ];
@@ -178,18 +178,44 @@ export function buildCase(caseDef) {
       add('boat', 0.10 + rng() * 0.80, horizon + 0.10 + rng() * 0.16, 0.11 + rng() * 0.09, 0.12 + rng() * 0.07, { band: 1 });
     }
   }
+  // houses huddled against the landmark carry no shop sign: the landmark is
+  // painted over the skyline, so their boards would read as clipped text
+  // (the crane's crate eating TIDE down to TID)
+  const landmarkObj = objects.find((o) => o.kind === (L === 'stallrow' ? 'stall' : L));
+  if (landmarkObj) {
+    const clear = Math.max(0.15, landmarkObj.w / 2);
+    // the crane's crate hangs off-centre on its hook, well clear of the mast:
+    // houses under the hook lose their sign too, not just mast neighbours
+    const hookX = L === 'crane' ? lx + (landmarkObj.flip ? -1 : 1) * landmarkObj.w * 0.52 : null;
+    for (const o of objects) {
+      if (o.kind !== 'house') continue;
+      if (o.x < 0.06 || o.x > 0.94 || Math.abs(o.x - lx) < clear || (hookX !== null && Math.abs(o.x - hookX) < 0.085)) {
+        o.hasSign = false; o.noSign = true;
+      }
+    }
+  }
+
   const midKinds = district.props.filter((k) => ['stall', 'tree', 'lamp', 'sign', 'fence', 'flag'].includes(k));
-  let mx = 0.03;
+  let mx = 0.05;
   let midSigns = 0, lastMidSignX = -1;
-  while (mx < 0.95) {
+  let midLamps = 0, lastMidLampX = -1;
+  while (mx < 0.92) {
     let kind = midKinds[Math.floor(rng() * midKinds.length)] || 'tree';
-    // signposts are landmarks, not wallpaper: at most two mid-ground, spaced
-    if (kind === 'sign' && (midSigns >= 2 || mx - lastMidSignX < 0.26)) kind = 'lamp';
+    // signposts and lamps are landmarks, not wallpaper: at most two signs and
+    // four lamps mid-ground, well spaced. Excess rolls become breathing room
+    // (open water / plaza), never a fence of identical lamp-posts.
+    if (kind === 'sign' && (midSigns >= 2 || mx - lastMidSignX < 0.30)) kind = null;
+    if (kind === 'lamp' && (midLamps >= 4 || mx - lastMidLampX < 0.22)) kind = null;
+    if (!kind) {
+      mx += water ? 0.14 + rng() * 0.08 : 0.09 + rng() * 0.06;
+      continue;
+    }
     if (kind === 'sign') { midSigns++; lastMidSignX = mx; }
-    const sizes = { stall: [0.14, 0.19], tree: [0.11, 0.26], lamp: [0.035, 0.24], sign: [0.09, 0.17], fence: [0.13, 0.09], flag: [0.07, 0.24] };
+    if (kind === 'lamp') { midLamps++; lastMidLampX = mx; }
+    const sizes = { stall: [0.14, 0.19], tree: [0.11, 0.26], lamp: [0.032, 0.21], sign: [0.09, 0.16], fence: [0.13, 0.09], flag: [0.07, 0.24] };
     const [w, h] = sizes[kind];
-    add(kind, mx + w / 2, (water ? 0.908 : 0.815) + rng() * 0.015, w, h * (0.9 + rng() * 0.25), { band: 1 });
-    mx += w + 0.008 + rng() * 0.028;
+    add(kind, mx + w / 2, (water ? 0.912 : 0.815) + rng() * 0.012, w, h * (0.9 + rng() * 0.18), { band: 1 });
+    mx += w + (kind === 'lamp' ? 0.12 : 0.03) + rng() * 0.05;
   }
   // a sprinkle of small mid-ground props between the big pieces
   const sprinkle = ['crate', 'barrel', 'plant', 'bird', 'rock', 'bench'];
@@ -206,14 +232,19 @@ export function buildCase(caseDef) {
     rock: [0.09, 0.07], tree: [0.13, 0.30], stall: [0.16, 0.21], flag: [0.08, 0.27], fence: [0.14, 0.10] };
   let fx = 0.025;
   let fgSigns = 0, lastFgSignX = -1;
+  let fgLamps = 0, lastFgLampX = -1;
   while (fx < 0.94) {
     let kind = district.props[Math.floor(rng() * district.props.length)];
-    // at most three foreground signposts, well spaced: a dock full of OIL /
-    // LAMP boards reads as procedural spam, not a place worth studying
+    // at most three foreground signposts and two lamps, well spaced: a dock
+    // full of OIL / LAMP boards or lamp-posts reads as procedural spam
     if (kind === 'sign' && (fgSigns >= 3 || fx - lastFgSignX < 0.28)) {
       kind = district.props.includes('plant') ? 'plant' : 'crate';
     }
+    if (kind === 'lamp' && (fgLamps >= 2 || fx - lastFgLampX < 0.30)) {
+      kind = district.props.includes('plant') ? 'plant' : 'crate';
+    }
     if (kind === 'sign') { fgSigns++; lastFgSignX = fx; }
+    if (kind === 'lamp') { fgLamps++; lastFgLampX = fx; }
     const [w, h] = fgSizes[kind] || [0.08, 0.12];
     const base = kind === 'bird' ? 0.90 + rng() * 0.05 : 0.985;
     add(kind, fx + w / 2, base, w, h * (0.92 + rng() * 0.2), { band: 2 });
@@ -232,7 +263,7 @@ export function buildCase(caseDef) {
     if (kind === 'flipped') return FLIPPABLE.has(o.kind);
     if (kind === 'count') return COUNTABLE.has(o.kind);
     if (kind === 'pattern') return PATTERNABLE.has(o.kind);
-    if (kind === 'sign-text') return SIGNABLE.has(o.kind);
+    if (kind === 'sign-text') return SIGNABLE.has(o.kind) && !o.noSign;
     if (kind === 'moved') return o.band > 0 && o.w < 0.2;
     // never resize a house: a swollen house overlapping its neighbours reads
     // as a layout glitch, not a difference. Landmarks are excluded too.
