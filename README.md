@@ -27,7 +27,7 @@ The twist is the clock. Every find advances the harbour clock from 07:00 toward 
 - **12 districts**, each with its own landmark, palette, signs and props: Verity Harbour, Fish Market, Observatory Hill, Glasshouse Row, Ferry Station, Bakery Row, Tide Library, Lighthouse Point, Festival Square, Aquarium Arcade, Clock Workshop, Orchard Steps.
 - **48 cases** (4 per district, 7/8/9/10 differences as a district deepens), every scene procedurally painted on Canvas 2D from a seed — houses with lit windows and shop signs, boats, stalls, cranes, a ferris wheel, a train with steam, kelp and fish in the aquarium tank, hundreds of painted details per picture. No image assets, no libraries, no network requests.
 - **8 difference kinds**: missing, recolour, moved, resized, flipped, count, pattern, sign-text.
-- **4 modes**: Atlas (48 cases in order, districts unlock as you finish them, stars and collected "retellings" per district, keeper ranks), Timed (4 minutes to the harbour bell), Expert (no hints, a thimble of blink ink, double penalties), Daily (one seeded case a day).
+- **4 modes**: Atlas (48 cases in order, districts unlock as you finish them, stars and collected "retellings" per district, keeper ranks), Timed (the evening bell race: golden hour to dark, 4 minutes to the harbour bell), Expert (no hints, a thimble of blink ink, double penalties), Daily (one seeded case a day).
 - WebAudio synth throughout — pen-scratch finds that rise with your streak, harbour bells, gulls and water ambience — with a mute toggle. Progress (stars, unlocks) persists in `localStorage`.
 
 ## Run it
