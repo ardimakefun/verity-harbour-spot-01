@@ -2,7 +2,8 @@
 // Pure logic, no DOM: the same module the browser plays is the one the tests drive.
 import { CASES_48, DISTRICTS_12, MODES_4, buildCase } from './data.js';
 
-export const CLOCK_START_HOUR = 7;      // every case opens at seven in the morning
+export const CLOCK_START_HOUR = 7;      // a case opens at seven in the morning
+export const TIMED_START_HOUR = 16.75;  // Timed is the evening bell race: golden hour to dark
 export const CLOCK_END_HOUR = 20.5;     // ...and the last find lands after dark
 export const BLINK_DRAIN_PER_SECOND = 26;
 export const BLINK_REFILL_PER_SECOND = 3.2;
@@ -28,7 +29,8 @@ export function createGame(caseIndex, modeId = 'atlas') {
     streak: 0, bestStreak: 0, lastFindAt: -Infinity,
     wrongClicks: 0, hintsUsed: 0,
     ink: mode.ink, inkMax: mode.ink, blinking: false,
-    clockHour: CLOCK_START_HOUR,
+    clockStart: mode.timed ? TIMED_START_HOUR : CLOCK_START_HOUR,
+    clockHour: mode.timed ? TIMED_START_HOUR : CLOCK_START_HOUR,
     elapsed: 0, timeLeft: mode.timed || 0,
     hintQuadrant: null, hintUntil: 0,
     lastWrong: null, // {x, y, at} for the red cross
@@ -46,7 +48,7 @@ export const remainCount = (game) => game.differences.length - game.found;
 function advanceClock(game) {
   const total = game.differences.length;
   const frac = Math.min(1, game.found / Math.max(1, total - 1));
-  game.clockHour = CLOCK_START_HOUR + (CLOCK_END_HOUR - CLOCK_START_HOUR) * frac;
+  game.clockHour = game.clockStart + (CLOCK_END_HOUR - game.clockStart) * frac;
 }
 
 export function clockLabel(hour) {
