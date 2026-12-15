@@ -218,28 +218,28 @@ function stageShot(name) {
     game.elapsed = pairs.length * spacing;
   };
   if (name === 'harbour') {
-    // Cover: bright morning, only 2 inked, 6 remain — the unfound ones are
-    // big and high-contrast (a house sign whose words changed, a patterned
-    // house front, an extra lamp) so a judge spots them in two seconds.
-    openCase(1); // Verity Harbour case 2, 8 differences
-    findPairs([['missing', 'bird'], ['flipped', 'bird']]);
-    say('Inked! Morning at the quay — 6 still hide between the pictures.');
+    // Cover: the evening bell race at golden dusk (~18:21, lanterns lit,
+    // open water), only 3 inked, 5 remain, bell at 1:18 — atmosphere,
+    // time pressure and breathing room in the frame judges see largest.
+    openCase(1, 'timed'); // Verity Harbour case 2, 8 differences
+    findPairs([['missing', 'boat'], ['flipped', 'boat'], ['count', 'bird']]);
+    tick(game, game.timeLeft - 78); // the bell counts down to 1:18
+    say('Golden dusk at the quay — 5 still hide, bell in 1:18.');
   } else if (name === 'bakery') {
     // Blink-ink proof: SPACE held, the retelling ghosted over the harbour,
     // ink meter visibly drained by tick() while blinking.
     openCase(5 * 4 + 1); // Bakery Row case 2, 8 differences
-    findPairs([['missing', 'bird'], ['count', 'plant'], ['recolour', 'flag'], ['flipped', 'stall']]);
+    findPairs([['missing', 'flag'], ['flipped', 'bird'], ['recolour', 'person'], ['count', 'lamp']]);
     setBlinking(game, true);
     tick(game, 1.7); // drains ~44 blink ink through the real engine
     say('Blink! The retelling ghosts over the harbour — differences shimmer.');
   } else if (name === 'clockwork') {
     // Dusk-clock proof: timed mode at night (20:30, moon, stars, lit windows
     // under the clock tower), bell at 0:42, magnifier on the last difference.
-    openCase(10 * 4 + 2, 'timed'); // Clock Workshop case 3, 9 differences
-    // the lens sits on the signpost whose words changed: a clear, readable
+    openCase(10 * 4, 'timed'); // Clock Workshop case 1, 7 differences
+    // the lens sits on the house sign whose words changed: a clear, readable
     // object mid-panel, not an empty patch of plaza or a sign behind a tree
-    const keep = game.differences.find((d) => d.kind === 'sign-text'
-      && game.built.objects[d.objectId].kind === 'sign');
+    const keep = game.differences.find((d) => d.kind === 'sign-text');
     [...game.differences].filter((d) => d !== keep).forEach((d, i) => {
       game.elapsed = i * 2.2;
       clickAt(game, d.cx, d.cy, i * 2.2);
@@ -250,9 +250,9 @@ function stageShot(name) {
     mouse.y = PANEL_Y + keep.cy * PANEL_H;
     say('Night at the Clock Workshop — one difference left, bell in 0:42.');
   } else if (name === 'lighthouse') {
-    // Dawn at the most distinct silhouette, hint compass washing its quarter.
+    // Morning at the most distinct silhouette, hint compass washing its quarter.
     openCase(7 * 4 + 3); // Lighthouse Point case 4, 10 differences
-    findPairs([['pattern', 'flag']]);
+    findPairs([['pattern', 'house']]);
     useHint(game);
     say(game.message);
   }
